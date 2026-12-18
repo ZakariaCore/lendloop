@@ -65,94 +65,110 @@ export function MyListings() {
     setError(null);
     try {
       await deleteTool({ toolId });
+      if (draft.id === toolId) setDraft(EMPTY);
     } catch (err) {
       setError(friendlyError(err));
     }
   }
 
+  const isEditing = Boolean(draft.id);
+
   return (
-    <section className="mt-8 grid gap-8 md:grid-cols-2">
-      <div>
-        <h2 className="mb-3 text-lg font-semibold">
-          {draft.id ? "Edit tool" : "Add a tool"}
-        </h2>
-        <div className="flex flex-col gap-3">
+    <div>
+      <div className="mt-6 grid gap-4">
+        <h3 className="font-semibold">{isEditing ? "Edit tool" : "Add a tool"}</h3>
+
+        <label className="field-label">
+          Name
           <input
-            className="rounded-md border border-zinc-300 px-3 py-2"
-            placeholder="Name"
+            className="field"
+            placeholder="Cordless drill"
             maxLength={80}
             value={draft.name}
             onChange={(e) => setDraft({ ...draft, name: e.target.value })}
           />
-          <select
-            className="rounded-md border border-zinc-300 px-3 py-2"
-            value={draft.category}
-            onChange={(e) => setDraft({ ...draft, category: e.target.value as Category })}
-          >
-            {CATEGORIES.map((c) => (
-              <option key={c.key} value={c.key}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-          <select
-            className="rounded-md border border-zinc-300 px-3 py-2"
-            value={draft.condition}
-            onChange={(e) => setDraft({ ...draft, condition: e.target.value as Condition })}
-          >
-            {CONDITIONS.map((c) => (
-              <option key={c.key} value={c.key}>
-                {c.label}
-              </option>
-            ))}
-          </select>
+        </label>
+
+        <div className="grid grid-cols-2 gap-4">
+          <label className="field-label">
+            Category
+            <select
+              className="field"
+              value={draft.category}
+              onChange={(e) => setDraft({ ...draft, category: e.target.value as Category })}
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field-label">
+            Condition
+            <select
+              className="field"
+              value={draft.condition}
+              onChange={(e) => setDraft({ ...draft, condition: e.target.value as Condition })}
+            >
+              {CONDITIONS.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <label className="field-label">
+          Note for borrowers (optional)
           <textarea
-            className="rounded-md border border-zinc-300 px-3 py-2"
-            placeholder="Short description (optional)"
+            className="field"
+            placeholder="Two batteries and a case included"
             maxLength={500}
             rows={3}
             value={draft.description}
             onChange={(e) => setDraft({ ...draft, description: e.target.value })}
           />
-          <div className="flex gap-2">
-            <button
-              onClick={save}
-              disabled={busy || draft.name.trim().length === 0}
-              className="rounded-md bg-zinc-900 px-4 py-2 text-white disabled:opacity-50"
-            >
-              {draft.id ? "Save changes" : "Add tool"}
+        </label>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            className="btn btn-primary"
+            onClick={save}
+            disabled={busy || draft.name.trim().length === 0}
+          >
+            {isEditing ? "Save changes" : "Add tool"}
+          </button>
+          {isEditing && (
+            <button className="btn btn-ghost" onClick={() => setDraft(EMPTY)}>
+              Cancel
             </button>
-            {draft.id && (
-              <button
-                onClick={() => setDraft(EMPTY)}
-                className="rounded-md border border-zinc-300 px-4 py-2"
-              >
-                Cancel
-              </button>
-            )}
-          </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          )}
         </div>
+        {error && <p className="notice notice-error">{error}</p>}
       </div>
 
-      <div>
-        <h2 className="mb-3 text-lg font-semibold">My listings</h2>
+      <div className="mt-10">
+        <h3 className="font-semibold">Your tools</h3>
         {tools === undefined ? (
-          <p className="text-zinc-500">Loading…</p>
+          <p className="mt-3 text-[var(--color-mute)]">Loading…</p>
         ) : tools.length === 0 ? (
-          <p className="text-zinc-500">You have not listed any tools yet.</p>
+          <p className="mt-3 text-[var(--color-mute)]">
+            You have not listed a tool yet. Add one above to start lending.
+          </p>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="board-list mt-3">
             {tools.map((tool) => (
-              <li key={tool._id} className="rounded-md border border-zinc-200 p-4">
-                <p className="font-medium">{tool.name}</p>
-                <p className="text-sm text-zinc-500">
-                  {CATEGORIES.find((c) => c.key === tool.category)?.label} ·{" "}
-                  {CONDITIONS.find((c) => c.key === tool.condition)?.label}
+              <li key={tool._id}>
+                <p className="font-semibold">{tool.name}</p>
+                <p className="text-sm text-[var(--color-mute)]">
+                  {CATEGORIES.find((c) => c.key === tool.category)?.label},{" "}
+                  {CONDITIONS.find((c) => c.key === tool.condition)?.label.toLowerCase()}
                 </p>
-                <div className="mt-2 flex gap-3 text-sm">
+                <div className="mt-2 flex gap-4">
                   <button
-                    className="underline"
+                    className="btn-text"
                     onClick={() =>
                       setDraft({
                         id: tool._id,
@@ -165,8 +181,8 @@ export function MyListings() {
                   >
                     Edit
                   </button>
-                  <button className="text-red-600 underline" onClick={() => remove(tool._id)}>
-                    Delete
+                  <button className="btn-text is-danger" onClick={() => remove(tool._id)}>
+                    Remove
                   </button>
                 </div>
               </li>
@@ -174,14 +190,14 @@ export function MyListings() {
           </ul>
         )}
       </div>
-    </section>
+    </div>
   );
 }
 
 function friendlyError(err: unknown): string {
   const message = err instanceof Error ? err.message : String(err);
-  if (message.includes("INVALID_NAME")) return "The name is required (up to 80 characters).";
-  if (message.includes("INVALID_DESCRIPTION")) return "The description is too long.";
+  if (message.includes("INVALID_NAME")) return "Give the tool a name (up to 80 characters).";
+  if (message.includes("INVALID_DESCRIPTION")) return "The note is too long.";
   if (message.includes("FORBIDDEN")) return "You can only change your own tools.";
   if (message.includes("NOT_FOUND")) return "This tool no longer exists.";
   return "Something went wrong. Please try again.";

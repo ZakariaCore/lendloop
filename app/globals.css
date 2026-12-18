@@ -1,26 +1,217 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: #f5f1e8;
+  --color-ink: #1e2a24;
+  --color-pine: #2e5a4c;
+  --color-pine-deep: #234539;
+  --color-ochre: #e3a93b;
+  --color-clay: #a4482a;
+  --color-line: #d8d0be;
+  --color-mute: #646a60;
+  --font-display: var(--font-display-face), Georgia, serif;
+  --font-body: var(--font-body-face), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Headings */
+.h-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.h-section {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-primary {
+  background: var(--color-pine);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-pine-deep);
+}
+
+.btn-ghost {
+  border-color: var(--color-line);
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--color-ink);
+}
+
+.btn-text {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.btn-text.is-danger {
+  color: var(--color-clay);
+}
+
+.btn:disabled,
+.btn-text:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible,
+.btn-text:focus-visible,
+.pill:focus-visible,
+.field:focus-visible,
+.nav-link:focus-visible {
+  outline: 2px solid var(--color-ochre);
+  outline-offset: 2px;
+}
+
+/* Form fields */
+.field {
+  width: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: #fffdf8;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  color: var(--color-ink);
+}
+
+.field:focus {
+  border-color: var(--color-pine);
+}
+
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--color-mute);
+}
+
+/* Filter pills */
+.pill {
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: transparent;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.9rem;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.pill[aria-pressed="true"] {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+/* Lists drawn like a board: hairline rules, no boxes */
+.board-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.board-list > li {
+  border-top: 1px solid var(--color-line);
+  padding: 1rem 0;
+}
+
+.board-list > li:last-child {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.status {
+  font-size: 0.875rem;
+  color: var(--color-mute);
+}
+
+.status[data-state="approved"],
+.status[data-state="returned"] {
+  color: var(--color-pine);
+}
+
+.status[data-state="declined"],
+.status[data-state="cancelled"] {
+  color: var(--color-clay);
+}
+
+.notice {
+  font-size: 0.9rem;
+}
+
+.notice-error {
+  color: var(--color-clay);
+}
+
+.notice-ok {
+  color: var(--color-pine);
+}
+
+.nav-link {
+  color: var(--color-ink);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.nav-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.panel {
+  border-top: 2px solid var(--color-ink);
+  padding-top: 1.25rem;
 }
