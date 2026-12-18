@@ -1,0 +1,80 @@
+{
+  "name": "LendLoop - Loan notifications",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lendloop/event",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "a1111111-0000-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "lendloop-event"
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst headers = $input.first().json.headers;\nconst body = $input.first().json.body;\nconst ts = headers['x-lendloop-timestamp'];\nconst sig = headers['x-lendloop-signature'];\nconst secret = $env.AUTOMATION_SECRET;\nconst raw = JSON.stringify(body);\nconst fresh = !!ts && Math.abs(Date.now() - Number(ts)) <= 5 * 60 * 1000;\nconst expected = crypto.createHmac('sha256', secret).update(`${ts}.${raw}`).digest('hex');\nif (!fresh || sig !== expected) {\n  throw new Error('INVALID_SIGNATURE');\n}\nreturn [{ json: body }];"
+      },
+      "id": "a1111111-0000-4000-8000-000000000002",
+      "name": "Verify signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const labels = {\n  'loan.requested': 'طلب استعارة جديد',\n  'loan.approved': 'تمت الموافقة على طلبك',\n  'loan.declined': 'تم رفض الطلب',\n  'loan.cancelled': 'تم إلغاء الطلب',\n  'loan.returned': 'تم تسجيل الإرجاع'\n};\nconst d = $input.first().json;\nconst content = [\n  labels[d.event] ?? d.event,\n  'إلى: ' + d.recipientName,\n  'الأداة: ' + d.toolName,\n  'الفترة: ' + d.startDate + ' → ' + d.endDate,\n  'الحالة: ' + d.status,\n  'رقم الطلب: ' + d.loanId\n].join('\\n');\nreturn [{ json: { content, loanId: d.loanId } }];"
+      },
+      "id": "a1111111-0000-4000-8000-000000000003",
+      "name": "Format message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $env.DISCORD_WEBHOOK_URL }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "a1111111-0000-4000-8000-000000000004",
+      "name": "Discord configured?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.DISCORD_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: $json.content }) }}",
+        "options": {}
+      },
+      "id": "a1111111-0000-4000-8000-000000000005",
+      "name": "Post to Discord",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 200]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Verify signature", "type": "main", "index": 0 }]] },
+    "Verify signature": { "main": [[{ "node": "Format message", "type": "main", "index": 0 }]] },
+    "Format message": { "main": [[{ "node": "Discord configured?", "type": "main", "index": 0 }]] },
+    "Discord configured?": { "main": [[{ "node": "Post to Discord", "type": "main", "index": 0 }], []] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": []
+}

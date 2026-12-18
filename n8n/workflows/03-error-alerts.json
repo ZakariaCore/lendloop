@@ -1,0 +1,45 @@
+{
+  "name": "LendLoop - Error alerts",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c3333333-0000-4000-8000-000000000001",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $input.first().json;\nconst content = [\n  '🚨 فشل في سير عمل n8n',\n  'Workflow: ' + (e.workflow?.name ?? 'unknown'),\n  'Node: ' + (e.execution?.error?.node?.name ?? 'unknown'),\n  'Error: ' + (e.execution?.error?.message ?? 'unknown'),\n  'Execution: ' + (e.execution?.id ?? 'unknown')\n].join('\\n');\nreturn [{ json: { content } }];"
+      },
+      "id": "c3333333-0000-4000-8000-000000000002",
+      "name": "Format alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.DISCORD_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: $json.content }) }}",
+        "options": {}
+      },
+      "id": "c3333333-0000-4000-8000-000000000003",
+      "name": "Post alert to Discord",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    }
+  ],
+  "connections": {
+    "Error Trigger": { "main": [[{ "node": "Format alert", "type": "main", "index": 0 }]] },
+    "Format alert": { "main": [[{ "node": "Post alert to Discord", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": []
+}

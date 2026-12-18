@@ -1,0 +1,28 @@
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    extra_hosts:
+      # Lets n8n inside Docker reach a Convex dev server running on your machine.
+      - "host.docker.internal:host-gateway"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - GENERIC_TIMEZONE=Asia/Damascus
+      - TZ=Asia/Damascus
+      # Lets Code nodes verify HMAC signatures with Node's crypto module.
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto
+      # Lets Code nodes read the shared secret and Discord URL from env.
+      # Secrets come from your local .env file, never from this file.
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - AUTOMATION_SECRET=${AUTOMATION_SECRET}
+      - CONVEX_SITE_URL=${CONVEX_SITE_URL}
+      - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL:-}
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
