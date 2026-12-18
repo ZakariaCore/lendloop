@@ -76,6 +76,19 @@ Open http://localhost:3000.
 ### Making the first admin
 Sign in once so your user row exists. In the Convex dashboard, open **Data → users**, and change your `role` from `user` to `admin`. Admins see the admin panel on the dashboard.
 
+## Try it as an admin (for reviewers)
+
+The repository contains no shared admin password. You create your own accounts, then promote one of them:
+
+1. Open the app at http://localhost:3000 and sign up with **Account A** (any email you control).
+2. Open `/dashboard` once. This creates your row in the `users` table.
+3. In the Convex dashboard, go to **Data → users**, find your row, and change `role` from `user` to `admin`.
+4. Reload `/dashboard`. The **Admin** section appears at the bottom with all listings, neighbors, and loans.
+
+To check that regular users are restricted, sign up with **Account B** (a second email) and do not promote it. Account B cannot see the admin section, and the server rejects every admin action it tries.
+
+Roles are never granted from the browser, so the only way to become an admin is the step above.
+
 ## Tests
 
 ```bash
